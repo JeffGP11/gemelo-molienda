@@ -11,6 +11,8 @@ from gemelo import api, escenarios, energia
 
 
 def calcular_web(entradas):
+    if 'escenario_lote' in entradas:
+        return {'escenario_lote': calcular_escenario_lote(**entradas['escenario_lote'])}
     if 'tonelaje_t' in entradas:
         return calcular_lote_web(entradas['tonelaje_t'])
     detalle = {}
@@ -121,11 +123,11 @@ def calcular_lote_web(tonelaje):
     for kpi in p['kpis']:
         if kpi['campo'] in ('concentrado_t', 'cobre_t'):
             kpi['contexto'] = 'Lote · par publicado Vinnett 2022; traslado de escala no validado'
-    p['ecuaciones'] = [dict(texto='t = lote / tasa promedio real',fuente=l['tasa_origen']),
+    p['ecuaciones'] = [dict(texto='t = lote / tasa calculada a partir de toneladas y días medidos',fuente=l['tasa_origen']),
         dict(texto=l['cobre_nota'],fuente=l['cobre_fuentes']),
         dict(texto='Pulpa = mineral + agua; sólidos en peso calculados como rango',fuente=l['pulpa_fuente'])]
     r['transparencia'] = dict(
-        Supuestos='Llenado 0,40; velocidad 0,75; densidad de carga 4,65 t/m³; forros 0,05 m; eficiencia motor 0,90; tanques iguales: supuestos del modelo, no mediciones.',
+        Supuestos='Llenado 0,40; velocidad 0,75; densidad de carga 4,6 t/m³ y diámetro interior casco−0,15 m (MILLCALC 2004); eficiencia motor 0,945 (referencia normativa IEC, no medición); tanques iguales: supuestos del modelo, no mediciones.',
         Limitaciones='Sombra digital; oro sin efecto de P80. Cobre: par publicado Vinnett 2022, celdas industriales mayores y P80 no documentado; traslado de escala no validado. Brechas ECMP de dos casos, descarga no confirmada. Sin uso para control de planta o inversión.',
         alcance_lote='Incluye diésel de transporte y GLP de secado/tostación y fundición. Plantas 3 y 4 excluidas de validación del molino de bolas: usan trapiche (molino chileno).',
         electricidad='FE 25,55 kg CO₂-eq/GJ, redondeo de MEM/CENACE, Informe SNI 2022 (2023), pp.9,26–27, 0,0920 t/MWh; junto a Moya et al. (2025).',
@@ -157,6 +159,43 @@ def sensibilidad_json(texto):
 
 def ejecutar_json(texto):
     return json.dumps(calcular_web(json.loads(texto)), allow_nan=False)
+
+
+def calcular_escenario_lote(tonelaje_t, descarga='rebose', variacion='E0'):
+    """T65: tabla del solver existente por masa, descarga y variación E0–E4."""
+    import copy, math
+    from types import SimpleNamespace
+    from gemelo import lote, datos_campo as D
+    if not isinstance(tonelaje_t, (int, float)) or isinstance(tonelaje_t, bool) or not math.isfinite(tonelaje_t) or not 1 <= tonelaje_t <= 26000:
+        raise ValueError('Tonelaje fuera del rango 1–26000 t')
+    variaciones=json.loads((api.CONFIG/'escenarios_tesis.json').read_text(encoding='utf8'))['variaciones']
+    if descarga not in ('rebose','parrilla_nivel_bajo_humeda') or variacion not in variaciones:
+        raise ValueError('Descarga o variación fuera del catálogo')
+    contexto=api.cargar_contexto();cfg=copy.deepcopy(contexto['configuracion_calibrada']);cfg['tipo_descarga']=descarga
+    f=lote.constantes();b=dict(contexto['mes_base']);b.update(Q_tpd=f['tasa_tph']*24*cfg['ocupabilidad'],ley_gpt=f['ley_au_gpt'],diesel_gal_t=f['diesel_gal_t'],glp_gal_t=f['glp_gal_t'])
+    g=SimpleNamespace(plantas={'circuito 5':(None,cfg)},e=cfg['emisiones'])
+    r=escenarios.evaluar(g,b,contexto['P_base_kW'],contexto['e_aux_kWh_t'],**variaciones[variacion]);factor=tonelaje_t/r['t_mes']
+    l=lote.calcular(min(tonelaje_t,10000));factor_l=tonelaje_t/l['tonelaje_t']
+    fila=dict(tonelaje_t=tonelaje_t,descarga=descarga,variacion=variacion,
+        energia_molino_kWh=r['E_molienda_MWh']*1000*factor,energia_kWh=r['E_elec_MWh']*1000*factor,kWh_t=r['kWh_t'],
+        tiempo_h=tonelaje_t/(r['Q_tpd']/24/cfg['ocupabilidad']),Au_g=r['Au_g_mes']*factor,
+        concentrado_t=l['concentrado_t']*factor_l,Cu_fino_t=l['cobre_t']*factor_l,
+        diesel_gal=f['diesel_gal_t']*tonelaje_t,GLP_gal=f['glp_gal_t']*tonelaje_t,
+        CO2_electrico_kg=r['CO2_elec_kg']*factor,CO2_diesel_kg=r['CO2_diesel_kg']*factor,CO2_GLP_kg=r['CO2_glp_kg']*factor,
+        CO2_total_kg=r['tCO2_mes']*1000*factor,kgCO2_t=r['kgCO2_t'],P80_um=r['P80_um'])
+    # Misma convención D9 de simulador.emisiones, agregada a S1-2020.
+    fraccion_au=sum(D.t_au)/(sum(D.t_au)+sum(D.t_cu))
+    fila.update(fraccion_masa_Au=fraccion_au,fraccion_masa_Cu=1-fraccion_au,
+        CO2_asignado_Au_kg=fila['CO2_total_kg']*fraccion_au,CO2_asignado_Cu_kg=fila['CO2_total_kg']*(1-fraccion_au))
+    precios=cfg['reparto_economico']['precios'][str(cfg['reparto_economico']['anio_base'])]
+    # Valor bruto de metales: identidad valor = cantidad × precio (no modelo de mercado).
+    valor_au=fila['Au_g']/31.1034768*precios['oro_USD_oz']
+    valor_cu=fila['Cu_fino_t']*precios['cobre_USD_t']
+    fa=valor_au/(valor_au+valor_cu)
+    fila.update(valor_Au_USD=valor_au,valor_Cu_USD=valor_cu,fraccion_valor_Au=fa,
+        fraccion_valor_Cu=1-fa,CO2_economico_Au_kg=fila['CO2_total_kg']*fa,
+        CO2_economico_Cu_kg=fila['CO2_total_kg']*(1-fa))
+    return fila
 
 
 def medir_dinamico():

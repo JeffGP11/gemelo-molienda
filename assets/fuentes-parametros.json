@@ -1,0 +1,146 @@
+{
+  "capacidad_anual": {
+    "maximo_t": 26000,
+    "total_medido_t": 26900.04,
+    "anio": 2022,
+    "hoja": "AÑO 2022",
+    "celdas": "T3:T14",
+    "fuente": "Base del BDI, AÑO 2022, T3:T14: 26 900,040 t en doce meses; máximo de entrada 26 000 t, redondeado al millar inferior."
+  },
+  "parametros": [
+    {
+      "nombre": "Caudal de referencia",
+      "campo": "tasa_tph",
+      "unidad": "t/h",
+      "fuente": "Informe semestral de producción S1-2020: 10 286,69 t y 102 días operados; tasa usada por el modelo vigente."
+    },
+    {
+      "nombre": "Capacidad diaria",
+      "campo": "diaria",
+      "unidad": "t/día",
+      "fuente": "Capacidad calculada: tasa horaria × 24 h de funcionamiento continuo; ocupación de diseño 0,92. Toneladas / días operados medidos = 100,849902 t/d; equivalente continuo = 109,619459 t/24 h."
+    },
+    {
+      "nombre": "Tonelaje anual registrado",
+      "valor": 26900.04,
+      "unidad": "t",
+      "fuente": "Excel BDI, AÑO 2022, T3:T14, doce valores registrados; mayor total anual completo de la planta de referencia."
+    },
+    {
+      "nombre": "Ley de cabeza de oro",
+      "campo": "ley_au_gpt",
+      "unidad": "g/t",
+      "fuente": "Informe S1-2020: promedio ponderado por tonelaje de los meses operados."
+    },
+    {
+      "nombre": "Diésel específico",
+      "campo": "diesel_gal_t",
+      "unidad": "gal/t",
+      "fuente": "Informe S1-2020: consumo de los meses operados dividido por tonelaje procesado."
+    },
+    {
+      "nombre": "GLP específico",
+      "campo": "glp_gal_t",
+      "unidad": "gal/t",
+      "fuente": "Excel BDI, AÑO 2020, N3:N8; 9 757,5 kg en meses operados; conversión del modelo: 0,54 kg/L y 3,785 L/gal."
+    },
+    {
+      "nombre": "Constante cinética de cobre",
+      "valor": 0.24,
+      "unidad": "min⁻¹",
+      "fuente": "Vinnett et al. (2022), DOI 10.37190/ppmp/152420, tabla 3, p. 8: banco B, RTD medida."
+    },
+    {
+      "nombre": "Recuperación límite de cobre",
+      "valor": 0.937,
+      "unidad": "fracción",
+      "fuente": "Vinnett et al. (2022), tabla 3, p. 8, mismo ajuste que k."
+    },
+    {
+      "nombre": "Celdas y residencia",
+      "valor": "2 celdas × 16 min",
+      "unidad": "",
+      "fuente": "Configuración vigente del circuito y aplicación del ajuste cinético publicado."
+    },
+    {
+      "nombre": "Factor de descarga por parrilla",
+      "valor": 1.16,
+      "unidad": "factor",
+      "fuente": "Moussaoui (2006), PDF p. 32, después de II.4: molienda húmeda, parrilla de bajo nivel. Corroboración 1,15: Golpayegani y Rezai (2022), DOI 10.37190/ppmp/151600, p. 2."
+    },
+    {
+      "nombre": "Densidades de pulpa",
+      "valor": "1,710 y 1,780",
+      "unidad": "t/m³",
+      "fuente": "Monteros y Ramón (2022), tabla 2.9, p. 46; balance de mezcla del modelo."
+    },
+    {
+      "nombre": "Densidades de mineral y agua",
+      "valor": "2,800 y 1,000",
+      "unidad": "t/m³",
+      "fuente": "Parámetros del balance de mezcla vigente; Monteros y Ramón (2022), tabla 2.9, p. 46."
+    },
+    {
+      "nombre": "Factor de emisión eléctrico",
+      "valor": 25.55,
+      "unidad": "kg CO₂/GJ",
+      "fuente": "MEM/CENACE, Informe SNI 2022 (2023), pp. 9 y 26–27; Moya et al. (2025), DOI 10.1007/s10653-025-02487-9."
+    },
+    {
+      "nombre": "Diámetro interior de ambos molinos",
+      "valor": "1,374",
+      "unidad": "m",
+      "fuente": "MILLCALCv2a (2004), p.16: diámetro de casco menos 0,15m."
+    },
+    {
+      "nombre": "Densidad de carga de bolas",
+      "valor": 4.6,
+      "unidad": "t/m³",
+      "fuente": "MILLCALCv2a (2004), p.17: densidad de carga de bolas sola."
+    },
+    {
+      "nombre": "Disponibilidad de referencia",
+      "valor": 92,
+      "unidad": "%",
+      "fuente": "Chandramohan et al. (2025), ponencia SME, PDF p.2: objetivo de diseño del molino."
+    },
+    {
+      "nombre": "Eficiencia de motor de referencia",
+      "valor": 94.5,
+      "unidad": "%",
+      "fuente": "IEC60034-30-1:2014, tabla6 p.17, IE2/60Hz/4polos/75kW; RTE INEN145 (2017), pp.2,5. Referencia normativa; no acredita la clase instalada."
+    },
+    {
+      "valor": "2020: Au 1 770,25 USD/oz troy; Cu 6 173,77 USD/t de Cu fino",
+      "fuente": "Banco Mundial, Pink Sheet, 6-ene-2026; CMO-Historical-Data-Annual.xlsx, Annual Prices (Nominal), BK69/BP69 (2020), BK71/BP71 (2022), BK72/BP72 (2023). Se usa el año S1-2020; sin descuentos de fundición.",
+      "nombre": "Precios para reparto Au/Cu",
+      "unidad": "USD; año de datos 2020"
+    },
+    {
+      "nombre": "Variaciones para la tesis",
+      "valor": "E1: 69,575517 t/d; E2: 142,190645 t/d; E3: Vp 0,35; E4: Wi/Wi base 1,147284",
+      "unidad": "t/d; fracciones",
+      "fuente": "E1/E2: BDI AÑO 2020 T4/T3 y días operados del informe S1-2020; cuatro meses medidos, excluidos meses sin días medidos y 2019 duplicado. E3: Chimwani (2014), p.21. E4: índice operativo calculado (no ensayo de laboratorio), Wi máximo calculado 18,263851 frente a base 15,919201 kWh/t."
+    }
+  ],
+  "glosario": {
+    "ECMP": "Consumo de energía por proceso minero (Energy consumption by mining process). Moya et al. (2025), tabla 5: energía por proceso (trituración, molienda, flotación y otros), medida en las Plantas 2 y 3 durante 20 días laborables, en GJ.",
+    "P80": "Tamaño de partícula por debajo del cual se encuentra el 80 % de la masa del producto.",
+    "Wi (Bond)": "Índice de trabajo de Bond: expresa la resistencia del mineral a la molienda, en kWh/t.",
+    "kWh/t": "Energía eléctrica consumida por cada tonelada de mineral procesado.",
+    "CIL": "Lixiviación con carbón en pulpa: disolución dreferencia y adsorción en carbón activado dentro del circuito.",
+    "Flotación rougher/scavenger": "La etapa rougher recupera inicialmente el mineral valioso; la scavenger recupera parte del que queda en sus relaves.",
+    "R∞": "Recuperación límite del ajuste cinético, expresada como fracción.",
+    "k de flotación": "Constante que describe la rapidez de recuperación en el ajuste cinético, en min⁻¹.",
+    "GLP": "Gas licuado de petróleo; combustible empleado en los procesos térmicos considerados.",
+    "Factor de emisión": "Cantidad de gases de efecto invernadero asociada a una unidad de energía o combustible.",
+    "SNI": "Sistema Nacional Interconectado: red eléctrica nacional utilizada como referencia para las emisiones de electricidad.",
+    "CO₂-eq": "Dióxido de carbono equivalente: unidad que expresa el efecto climático de distintos gases en una escala común.",
+    "Descarga por rebose": "El producto sale al alcanzar el nivel de descarga del molino.",
+    "Descarga por parrilla": "El producto atraviesa una parrilla; aquí se utiliza el caso húmedo de bajo nivel.",
+    "Carga circulante": "Relación entre la masa que retorna a molienda y la alimentación nueva.",
+    "d50": "Tamaño para el que el clasificador reparte aproximadamente la mitad del material a cada corriente.",
+    "Lote": "Cantidad total de mineral seleccionada para calcular productos, energía, tiempo y emisiones.",
+    "Ley de cabeza": "Contenido de metal en el mineral que entra al circuito, por ejemplo gramos de oro por tonelada."
+  }
+}
