@@ -42,10 +42,10 @@ body{background:var(--pd-marfil)!important;color:var(--pd-negro)}
 body,#predefensa{background:#FFFFFF!important;color:#123047}
 #predefensa .pd-bloque,#predefensa .pd-oscuro,#predefensa #pd-comparar,#predefensa .pd-capacidad,#predefensa .pd-metric{background:#E9F1FA;color:#123047}
 #predefensa .pd-chart,#predefensa .pd-chart svg{background:#FFFFFF;color:#123047}
-#predefensa .pd-chart text{fill:#123047;font-size:15px}
+#predefensa .pd-chart text{fill:#123047;font-size:var(--pd-tick-size,15px)}
 #predefensa .pd-chart .pd-eje{stroke:#123047}
 #predefensa .pd-eyebrow,#predefensa dt{color:#123047}
 #predefensa input,#predefensa select,#predefensa #pd-nombre{background:#FFFFFF;color:#123047}
 #predefensa .pd-modos [aria-pressed=true]{background:#123047;color:#FFFFFF}
-.pd-chart-scroll{overflow-x:auto}.pd-chart svg{min-width:540px}
+.pd-chart-scroll{overflow-x:auto}.pd-chart svg{min-width:0}
 #predefensa .pd-chart-legend{font-size:13px}
