@@ -1,4 +1,4 @@
-:root{--pd-marfil:#EEE3CC;--pd-negro:#151515;--pd-turquesa:#00C2B5;--pd-zafiro:var(--pd-negro);--pd-perla:var(--pd-marfil);--pd-brasa:var(--pd-turquesa)}
+:root{--pd-marfil:#E9F1FA;--pd-negro:#123047;--pd-turquesa:#00ABE4;--pd-zafiro:var(--pd-negro);--pd-perla:var(--pd-marfil);--pd-brasa:var(--pd-turquesa)}
 body{background:var(--pd-zafiro)!important;color:var(--pd-perla)}body>header,body>main:not(#predefensa),body>footer,body>#limites{display:none!important}
 #predefensa{max-width:1240px;margin:auto;padding:28px 32px;font:16px/1.5 system-ui,sans-serif;color:var(--pd-perla);background:var(--pd-zafiro)}
 #predefensa *{box-sizing:border-box}#predefensa h1{font:650 clamp(30px,4vw,46px)/1.15 system-ui;letter-spacing:-1px}#predefensa h2{font:650 25px/1.25 system-ui;margin:12px 0 20px}#predefensa h3{font:650 18px/1.35 system-ui}#predefensa p{margin:10px 0}#predefensa small{display:block;font-size:13px;line-height:1.5;color:inherit}#predefensa .pd-eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--pd-brasa)}
@@ -9,7 +9,7 @@ body{background:var(--pd-zafiro)!important;color:var(--pd-perla)}body>header,bod
 body{background:var(--pd-marfil)!important;color:var(--pd-negro)}
 #predefensa{background:var(--pd-marfil);color:var(--pd-negro)}
 #predefensa [hidden]{display:none!important}
-#predefensa .pd-bloque{padding:28px;margin:30px 0;border:1px solid var(--pd-negro);border-radius:16px;background:var(--pd-marfil);color:var(--pd-negro);box-shadow:0 4px 16px #1515150d}
+#predefensa .pd-bloque{padding:28px;margin:30px 0;border:1px solid var(--pd-negro);border-radius:16px;background:var(--pd-marfil);color:var(--pd-negro);box-shadow:0 4px 16px #1230470d}
 #predefensa .pd-oscuro{background:var(--pd-negro);color:var(--pd-marfil)}
 #predefensa .pd-control{padding:0}.pd-modos{display:flex;gap:12px;flex-wrap:wrap}
 #predefensa .pd-modos button{border-color:var(--pd-negro)}#predefensa .pd-modos [aria-pressed=true]{background:var(--pd-turquesa);color:var(--pd-negro)}
@@ -37,3 +37,15 @@ body{background:var(--pd-marfil)!important;color:var(--pd-negro)}
 #predefensa .pd-chart .pd-area{fill:var(--pd-turquesa);fill-opacity:.62;stroke:none}
 #predefensa .pd-chart .pd-series:not(:first-of-type) .pd-area{fill-opacity:.1}
 #predefensa #visor-canvas .rotulo-3d{background:var(--pd-marfil);color:var(--pd-negro);font-size:11px;line-height:1.35;font-weight:600}
+
+/* T81: página blanca, paneles azul claro y texto oscuro (AA). */
+body,#predefensa{background:#FFFFFF!important;color:#123047}
+#predefensa .pd-bloque,#predefensa .pd-oscuro,#predefensa #pd-comparar,#predefensa .pd-capacidad,#predefensa .pd-metric{background:#E9F1FA;color:#123047}
+#predefensa .pd-chart,#predefensa .pd-chart svg{background:#FFFFFF;color:#123047}
+#predefensa .pd-chart text{fill:#123047;font-size:15px}
+#predefensa .pd-chart .pd-eje{stroke:#123047}
+#predefensa .pd-eyebrow,#predefensa dt{color:#123047}
+#predefensa input,#predefensa select,#predefensa #pd-nombre{background:#FFFFFF;color:#123047}
+#predefensa .pd-modos [aria-pressed=true]{background:#123047;color:#FFFFFF}
+.pd-chart-scroll{overflow-x:auto}.pd-chart svg{min-width:540px}
+#predefensa .pd-chart-legend{font-size:13px}

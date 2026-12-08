@@ -4,7 +4,7 @@ const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&
 const fuentes=await(await fetch('./assets/fuentes-parametros.json')).json(),maximo=fuentes.capacidad_anual.maximo_t;
 const formato=(v,d=0)=>new Intl.NumberFormat('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d}).format(v).replace(/[\u202f\u00a0]/g,' ');
 const formatoEntrada=v=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:3}).format(v).replace(/[\u202f\u00a0]/g,' ');
-const numero=(v,u='')=>`<span class="pd-num" data-exacto="${v}" data-techo="${Math.ceil(v)}">${formato(Math.ceil(v))} ${esc(u)}</span><small class="pd-exacto">Exacto ${formato(v,3)} ${esc(u)}</small>`;
+const numero=(v,u='')=>`<span class="pd-num" data-exacto="${v}">${formato(v,2)} ${esc(u)}</span>`;
 const principales=['tonelaje_t','energia_electrica_kWh','tiempo_h','oro_g','diesel_gal','glp_gal','CO2_electrico_kg','CO2_diesel_kg','CO2_glp_kg','cobre_t','concentrado_t'];
 export function escalarLote(l,masa){const r=structuredClone(l),f=masa/l.tonelaje_t;for(const k of principales)r[k]*=f;
  for(const s of r.escenarios)for(const k of ['energia_electrica_kWh','tiempo_h','oro_g','diesel_gal','glp_gal','CO2_electrico_kg','CO2_diesel_kg','CO2_glp_kg'])s[k]*=f;
@@ -22,7 +22,7 @@ $('#pd-comparar').classList.add('pd-bloque','pd-oscuro');$('#pd-comparar').nextE
 selector.onclick=async e=>{const b=e.target.closest('[data-modo]');if(b)try{await cambiarModo(b.dataset.modo);}catch(err){$('#pd-error').textContent='No se pudo cambiar el modo. Vuelve a intentarlo.';}};
 
 let actual=null,guardados=[],ocupado=false,listo=false,unidad='t',modo='preparados',calculadoUsuario=false,circuito,ultimoNuevo=null;
-function comparar(){dibujarCurvas(guardados,modo);}
+function comparar(){dibujarCurvas(guardados,modo,actual?.resumen);}
 function visorVisible(){if(circuito)circuito.hidden=modo==='nuevos'&&!calculadoUsuario;}
 async function cambiarModo(nuevo){modo=nuevo;root.dataset.modo=modo;for(const b of root.querySelectorAll('[data-modo]'))b.setAttribute('aria-pressed',String(b.dataset.modo===modo));$('#pd-entrada').hidden=modo==='preparados';$('#pd-guardar-zona').hidden=modo==='preparados';if(modo==='preparados'){await prepararCurvas(1000);const d=gemeloWeb.actual;mostrar(d.lote,'rebose');visorGemelo?.actualizar(d.vista3d);}else if(calculadoUsuario&&ultimoNuevo){await prepararCurvas(ultimoNuevo.lote.tonelaje_t);mostrar(ultimoNuevo.lote,ultimoNuevo.descarga);visorGemelo?.actualizar(ultimoNuevo.vista3d);}else{$('#pd-kpis').replaceChildren();$('#pd-estado').textContent='Ingresa un tonelaje y calcula para ver los resultados y el circuito.';}visorVisible();comparar();}
 
