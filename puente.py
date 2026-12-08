@@ -164,7 +164,7 @@ def ejecutar_json(texto):
 
 
 def calcular_escenario_lote(tonelaje_t, descarga='rebose', variacion='E0', caudal_tpd=None):
-    """T65: tabla del solver existente por masa, descarga y variación E0–E4."""
+    """T65: tabla del solver existente por masa, descarga y variación E0–E3."""
     import copy, math
     from types import SimpleNamespace
     from gemelo import lote, datos_campo as D

@@ -117,10 +117,10 @@
       "unidad": "USD; año de datos 2020"
     },
     {
-      "nombre": "Variaciones para la tesis",
-      "valor": "E1: 69,575517 t/d; E2: 142,190645 t/d; E3: Vp 0,35; E4: Wi/Wi base 1,147284",
-      "unidad": "t/d; fracciones",
-      "fuente": "E1/E2: BDI AÑO 2020 T4/T3 y días operados del informe S1-2020; cuatro meses medidos, excluidos meses sin días medidos y 2019 duplicado. E3: Chimwani (2014), p.21. E4: índice operativo calculado (no ensayo de laboratorio), Wi máximo calculado 18,263851 frente a base 15,919201 kWh/t."
+      "nombre": "Lotes preparados",
+      "valor": "Lotes preparados: 1, 100, 500, 1 000, 5 000, 10 000 y 26 000 t; dos descargas. Cálculo del modelo con parámetros de referencia.",
+      "unidad": "t; tipo de descarga",
+      "fuente": "Mismo modelo de referencia; catorce combinaciones de tonelaje y descarga. El tonelaje es una entrada del usuario; los extremos de las condiciones de proceso no se varían."
     }
   ],
   "glosario": {

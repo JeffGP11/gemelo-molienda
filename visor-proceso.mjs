@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 const fmt=v=>v===null||v===undefined?'no calculado':v.toLocaleString('es-EC',{maximumFractionDigits:3});
-const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const textoRotulo=s=>String(s).replace(/\bAlimentacion\b/g,'Alimentación').replace(/\balimentacion\b/g,'alimentación').replace(/\bCiclon\b/g,'Ciclón').replace(/\bciclon\b/g,'ciclón');
+const escape=s=>textoRotulo(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Escala SOLO visual: no es velocidad hidraulica ni modelo de transporte.
 const ESCALA_VISUAL=.10;
 const ESCALA_TAMANO=.000020,DENSIDAD_MARCADORES=64; // geometria: x20 respecto a micrometros reales
@@ -65,7 +66,7 @@ export function crearProceso(scene,camera,host){
     i.mecanica={pinon,ratioGeometrico:(R+.07)/.17};
    }
    const base=center.position;
-   for(const [id,p,text] of [['motor',[xg,-.7,1.4],'Motor · rpm no calculado'],['pinon',[xg,-.3,.9],'Piñón esquemático'],['corona',[xg,R+.2,0],'Corona montada en brida'],['munones',[-m.L_m/2-.3,.1,0],'Muñones'],['rebalse',[m.L_m/2+.4,.1,0],'Descarga por rebalse*'],['trommel',[m.L_m/2+.75,.3,0],'Trommel con malla'],['reductor',[xg-.5,-.3,R+.48],'Reductor esquematico'],['chumaceras',[-m.L_m/2-.22,-.2,0],'Chumaceras / pedestales'],['forros',[0,-R*.6,0],'Forros de caucho (corte)']])
+   for(const [id,p,text] of [['motor',[xg,-.7,1.4],'Motor · rpm no calculado'],['pinon',[xg,-.3,.9],'Piñón esquemático'],['corona',[xg,R+.2,0],'Corona montada en brida'],['munones',[-m.L_m/2-.3,.1,0],'Muñones'],['rebalse',[m.L_m/2+.4,.1,0],'Descarga por rebalse*'],['trommel',[m.L_m/2+.75,.3,0],'Trommel con malla'],['reductor',[xg-.5,-.3,R+.48],'Reductor esquemático'],['chumaceras',[-m.L_m/2-.22,-.2,0],'Chumaceras / pedestales'],['forros',[0,-R*.6,0],'Forros de caucho (corte)']])
     rotulo('pieza_'+m.id+'_'+id,xyz(i.anclajes?.[id]||p).add(base),escape(text),'mecanica');
   }
   mecanismos=items;
@@ -77,13 +78,13 @@ export function crearProceso(scene,camera,host){
    const entrada=data.corrientes.find(f=>f.id==='alimentacion_ciclon_'+c.id),rebose=data.corrientes.find(f=>f.id==='rebose_'+c.id),p=[];
    for(let j=0;j<=60;j++){const t=j/60,rad=.21*(1-.75*t);p.push([c.grupo.position.x+rad*Math.cos(t*Math.PI*6),2.77-t*1.04,c.grupo.position.z+rad*Math.sin(t*Math.PI*6)]);}
    setFlujo('giro_ciclon_'+c.id,p,entrada.caudal_tph,'#54bbd0');
-   for(const [nombre,dx,y,dz] of [['Buscador de vortice',0,3.1,0],['Apex',0,1.62,0],['Entrada tangencial',-.3,2.72,.21],['Bomba de pulpa',c.id==='A'?-.65:-.85,1.65,-.5]])rotulo('pieza_ciclon_'+c.id+'_'+nombre,xyz([c.grupo.position.x+dx,y,c.grupo.position.z+dz]),escape(nombre)+' (esquematico)','mecanica');
+   for(const [nombre,dx,y,dz] of [['Buscador de vórtice',0,3.1,0],['Apex',0,1.62,0],['Entrada tangencial',-.3,2.72,.21],['Bomba de pulpa',c.id==='A'?-.65:-.85,1.65,-.5]])rotulo('pieza_ciclon_'+c.id+'_'+nombre,xyz([c.grupo.position.x+dx,y,c.grupo.position.z+dz]),escape(nombre)+' (esquemático)','mecanica');
    rotulo('equipo_ciclon_'+c.id,xyz([c.grupo.position.x,3.1,c.grupo.position.z]),`<b>Ciclón ${c.id}</b><span>${fmt(entrada.caudal_tph)} t/h sólidos</span><span>P80 rebose ${fmt(rebose.P80_um)} µm</span><span>% sólidos: no calculado</span>`,'equipo');
   }
   for(const i of items)rotulo('equipo_molino_'+i.m.id,i.center.position.clone().add(xyz([0,1.1,0])),`<b>Molino ${i.m.id} · ${data.recuperacion.periodo==='lote'?'':i.m.rotulo.replaceAll("'",'′').replace('x','×')}</b><span data-valor="potencia_kW">${fmt(i.m.potencia_kW)}${data.recuperacion.periodo==='lote'?' kW calculados':' / '+fmt(i.m.placa_kW)+' kW placa'}</span><span data-valor="rpm">${fmt(i.m.rpm)} rpm · ${i.m.en_marcha?'en marcha':'detenido'}</span><span data-valor="caudal_tph">Descarga ${fmt(i.m.caudal_tph)} t/h sólidos</span><span data-valor="P80_um">P80 salida ${fmt(i.m.P80_um)} µm</span><span>% sólidos: no calculado</span>`,'equipo');
   rotulo('equipo_banda',xyz([-6.1,1.6,0]),'<b>Banda transportadora</b><span>Vetas ilustrativas</span><span>Posiciones de granos ilustrativas</span>','equipo');
-  rotulo('equipo_CIL',xyz([7.5,2.0,1.7]),'<b>CIL con carbon - ilustrativo</b><span>'+fmt(data.recuperacion.Au_g_mes)+' g Au '+(data.recuperacion.periodo==='lote'?'por lote':'por mes')+'</span><span>'+data.recuperacion.fraccion_Au.toLocaleString('es-EC',{style:'percent',maximumFractionDigits:3})+' recuperado</span>','equipo');
-  rotulo('equipo_flotacion',xyz([9.8,1.7,-.1]),'<b>Flotacion - ilustrativa</b><span data-metal="concentrado_t">Concentrado: '+fmt(data.recuperacion.concentrado_Cu_t_mes)+' t '+(data.recuperacion.periodo==='lote'?'por lote':'por mes')+'</span><span data-metal="cobre_t">Cu fino: '+fmt(data.recuperacion.Cu_fino_t)+' t '+(data.recuperacion.periodo==='lote'?'por lote':'por mes')+'</span><span>'+escape(data.recuperacion.nota_cobre||'')+'</span><span>Espuma/burbujas ilustrativas</span>','equipo');
+  rotulo('equipo_CIL',xyz([7.5,2.0,1.7]),'<b>CIL con carbón - ilustrativo</b><span>'+fmt(data.recuperacion.Au_g_mes)+' g Au '+(data.recuperacion.periodo==='lote'?'por lote':'por mes')+'</span><span>'+data.recuperacion.fraccion_Au.toLocaleString('es-EC',{style:'percent',maximumFractionDigits:3})+' recuperado</span>','equipo');
+  rotulo('equipo_flotacion',xyz([9.8,1.7,-.1]),'<b>Flotación - ilustrativa</b><span data-metal="concentrado_t">Concentrado: '+fmt(data.recuperacion.concentrado_Cu_t_mes)+' t '+(data.recuperacion.periodo==='lote'?'por lote':'por mes')+'</span><span data-metal="cobre_t">Cu fino: '+fmt(data.recuperacion.Cu_fino_t)+' t '+(data.recuperacion.periodo==='lote'?'por lote':'por mes')+'</span><span>'+escape(data.recuperacion.nota_cobre||'')+'</span><span>Espuma/burbujas ilustrativas</span>','equipo');
   piezas(items);
   for(const f of flows.filter(f=>!f.usado)){if(f.pipe){group.remove(f.pipe);f.pipe.geometry.dispose();f.pipe.material.dispose();}}flows=flows.filter(f=>f.usado);
   for(const l of labels.filter(l=>!l.usado)){l.el.remove();l.line.remove();}labels=labels.filter(l=>l.usado);
