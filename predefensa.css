@@ -49,3 +49,5 @@ body,#predefensa{background:#FFFFFF!important;color:#123047}
 #predefensa .pd-modos [aria-pressed=true]{background:#123047;color:#FFFFFF}
 .pd-chart-scroll{overflow-x:auto}.pd-chart svg{min-width:0}
 #predefensa .pd-chart-legend{font-size:13px}
+
+#pd-por-tonelada th,#pd-por-tonelada td{padding:8px 5px;font-size:13px;line-height:1.25}#pd-por-tonelada th:first-child{min-width:150px}
