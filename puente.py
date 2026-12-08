@@ -11,6 +11,8 @@ from gemelo import api, escenarios, energia
 
 
 def calcular_web(entradas):
+    if 'curvas_lote' in entradas:
+        return {'curvas_lote': calcular_curvas_lote(**entradas['curvas_lote'])}
     if 'escenario_lote' in entradas:
         return {'escenario_lote': calcular_escenario_lote(**entradas['escenario_lote'])}
     if 'tonelaje_t' in entradas:
@@ -161,7 +163,7 @@ def ejecutar_json(texto):
     return json.dumps(calcular_web(json.loads(texto)), allow_nan=False)
 
 
-def calcular_escenario_lote(tonelaje_t, descarga='rebose', variacion='E0'):
+def calcular_escenario_lote(tonelaje_t, descarga='rebose', variacion='E0', caudal_tpd=None):
     """T65: tabla del solver existente por masa, descarga y variación E0–E4."""
     import copy, math
     from types import SimpleNamespace
@@ -174,7 +176,13 @@ def calcular_escenario_lote(tonelaje_t, descarga='rebose', variacion='E0'):
     contexto=api.cargar_contexto();cfg=copy.deepcopy(contexto['configuracion_calibrada']);cfg['tipo_descarga']=descarga
     f=lote.constantes();b=dict(contexto['mes_base']);b.update(Q_tpd=f['tasa_tph']*24*cfg['ocupabilidad'],ley_gpt=f['ley_au_gpt'],diesel_gal_t=f['diesel_gal_t'],glp_gal_t=f['glp_gal_t'])
     g=SimpleNamespace(plantas={'circuito 5':(None,cfg)},e=cfg['emisiones'])
-    r=escenarios.evaluar(g,b,contexto['P_base_kW'],contexto['e_aux_kWh_t'],**variaciones[variacion]);factor=tonelaje_t/r['t_mes']
+    opciones=dict(variaciones[variacion])
+    if caudal_tpd is not None:
+        limites=json.loads((api.CONFIG/'escenarios_tesis.json').read_text(encoding='utf8'))
+        if not isinstance(caudal_tpd,(int,float)) or isinstance(caudal_tpd,bool) or not math.isfinite(caudal_tpd) or not limites['minimo']['Q_tpd'] <= caudal_tpd <= limites['maximo']['Q_tpd']:
+            raise ValueError('Caudal fuera de los extremos medidos')
+        opciones['f_Q']=caudal_tpd/b['Q_tpd']
+    r=escenarios.evaluar(g,b,contexto['P_base_kW'],contexto['e_aux_kWh_t'],**opciones);factor=tonelaje_t/r['t_mes']
     l=lote.calcular(min(tonelaje_t,10000));factor_l=tonelaje_t/l['tonelaje_t']
     fila=dict(tonelaje_t=tonelaje_t,descarga=descarga,variacion=variacion,
         energia_molino_kWh=r['E_molienda_MWh']*1000*factor,energia_kWh=r['E_elec_MWh']*1000*factor,kWh_t=r['kWh_t'],
@@ -195,7 +203,26 @@ def calcular_escenario_lote(tonelaje_t, descarga='rebose', variacion='E0'):
     fila.update(valor_Au_USD=valor_au,valor_Cu_USD=valor_cu,fraccion_valor_Au=fa,
         fraccion_valor_Cu=1-fa,CO2_economico_Au_kg=fila['CO2_total_kg']*fa,
         CO2_economico_Cu_kg=fila['CO2_total_kg']*(1-fa))
+    if caudal_tpd is not None:
+        fila.update(caudal_tpd=r['Q_tpd'],recuperacion_Au_pct=r['R_Au_pct'],kWh_gAu=r['kWh_gAu'])
     return fila
+
+
+def calcular_curvas_lote(tonelaje_t=1000):
+    """Muestreo del solver existente; interpolación de ejes, sin ecuaciones físicas nuevas."""
+    cfg=json.loads((api.CONFIG/'escenarios_tesis.json').read_text(encoding='utf8'))
+    series={'tonelaje':[], 'caudal':[], 'tesis':[]}
+    for descarga in ('rebose','parrilla_nivel_bajo_humeda'):
+        base=calcular_escenario_lote(1,descarga)
+        intensivas={'kWh_t','kgCO2_t','P80_um','fraccion_masa_Au','fraccion_masa_Cu','fraccion_valor_Au','fraccion_valor_Cu'}
+        for masa in np.linspace(1,26000,12):
+            # Aplicación de la misma proporcionalidad extensiva comprobada en P-058b.
+            series['tonelaje'].append({k:float(v*masa) if isinstance(v,(int,float)) and k not in intensivas else v for k,v in base.items()})
+        for q in np.linspace(cfg['minimo']['Q_tpd'],cfg['maximo']['Q_tpd'],10):
+            series['caudal'].append(calcular_escenario_lote(tonelaje_t,descarga,caudal_tpd=float(q)))
+        for variacion in cfg['variaciones']:
+            series['tesis'].append(calcular_escenario_lote(tonelaje_t,descarga,variacion))
+    return series
 
 
 def medir_dinamico():
