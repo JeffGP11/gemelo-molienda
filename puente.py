@@ -104,7 +104,7 @@ def calcular_lote_web(tonelaje):
              CO2_por_fuente_kg={k:l['CO2_'+n+'_kg'] for k,n in [('elec','electrico'),('diesel','diesel'),('glp','glp')]},
              CO2_total_kg=sum(l['CO2_'+n+'_kg'] for n in ['electrico','diesel','glp']),
              metodo_arranque='variador de frecuencia',
-             semantica_fuente_energia='Diésel de transporte. GLP base Excel; cota superior del informe S1-2020 en sensibilidad: secado/tostación y fundición.',
+             semantica_fuente_energia='Diésel de transporte. GLP base Excel (kg): secado/tostación y fundición; la lectura del informe S1-2020 está en galones y no se convierte.',
              nota_arranque='Variador de frecuencia — pico no evaluado (sin factor en fuente leída). Confirmar en visita.')
     d['vista3d']['recuperacion'].update(Au_g_mes=l['oro_g'], concentrado_Cu_t_mes=l['concentrado_t'],
         periodo='lote', Cu_fino_t=l['cobre_t'], ley_concentrado=l['ley_concentrado'], nota_cobre=l['cobre_nota'])
@@ -113,7 +113,7 @@ def calcular_lote_web(tonelaje):
     campos = [('energia_electrica_kWh','Energía eléctrica','kWh'),('kWh_t','Energía específica','kWh/t'),
               ('tiempo_h','Tiempo del lote','h'),('oro_g','Oro recuperado','g'),
               ('concentrado_t','Concentrado de cobre','t'),('cobre_t','Cobre fino','t'),
-              ('diesel_gal','Diésel de transporte','gal'),('glp_gal','GLP base Excel · secado/tostación y fundición','gal'),
+              ('diesel_gal','Diésel de transporte','gal'),('glp_kg','GLP base Excel · secado/tostación y fundición','kg'),
               ('CO2_electrico_kg','CO₂-eq eléctrico','kg'),('CO2_diesel_kg','CO₂ diésel','kg'),
               ('CO2_glp_kg','CO₂ GLP base Excel','kg'),('kgCO2_t','Emisiones específicas · GLP base Excel','kg/t')]
     p['kpis'] = [dict(campo=k,titulo=t,unidad=u,valor=l[k],estado='calculado',contexto='Lote') for k,t,u in campos]
@@ -174,7 +174,7 @@ def calcular_escenario_lote(tonelaje_t, descarga='rebose', variacion='E0', cauda
     if descarga not in ('rebose','parrilla_nivel_bajo_humeda') or variacion not in variaciones:
         raise ValueError('Descarga o variación fuera del catálogo')
     contexto=api.cargar_contexto();cfg=copy.deepcopy(contexto['configuracion_calibrada']);cfg['tipo_descarga']=descarga
-    f=lote.constantes();b=dict(contexto['mes_base']);b.update(Q_tpd=f['tasa_tph']*24*cfg['ocupabilidad'],ley_gpt=f['ley_au_gpt'],diesel_gal_t=f['diesel_gal_t'],glp_gal_t=f['glp_gal_t'])
+    f=lote.constantes();b=dict(contexto['mes_base']);b.update(Q_tpd=f['tasa_tph']*24*cfg['ocupabilidad'],ley_gpt=f['ley_au_gpt'],diesel_gal_t=f['diesel_gal_t'],glp_kg_t=f['glp_kg_t'])
     g=SimpleNamespace(plantas={'circuito 5':(None,cfg)},e=cfg['emisiones'])
     opciones=dict(variaciones[variacion])
     if caudal_tpd is not None:
@@ -188,7 +188,7 @@ def calcular_escenario_lote(tonelaje_t, descarga='rebose', variacion='E0', cauda
         energia_molino_kWh=r['E_molienda_MWh']*1000*factor,energia_kWh=r['E_elec_MWh']*1000*factor,kWh_t=r['kWh_t'],
         tiempo_h=tonelaje_t/(r['Q_tpd']/24/cfg['ocupabilidad']),Au_g=r['Au_g_mes']*factor,
         concentrado_t=l['concentrado_t']*factor_l,Cu_fino_t=l['cobre_t']*factor_l,
-        diesel_gal=f['diesel_gal_t']*tonelaje_t,GLP_gal=f['glp_gal_t']*tonelaje_t,
+        diesel_gal=f['diesel_gal_t']*tonelaje_t,GLP_kg=f['glp_kg_t']*tonelaje_t,
         CO2_electrico_kg=r['CO2_elec_kg']*factor,CO2_diesel_kg=r['CO2_diesel_kg']*factor,CO2_GLP_kg=r['CO2_glp_kg']*factor,
         CO2_total_kg=r['tCO2_mes']*1000*factor,kgCO2_t=r['kgCO2_t'],P80_um=r['P80_um'])
     # Misma convención D9 de simulador.emisiones, agregada a S1-2020.

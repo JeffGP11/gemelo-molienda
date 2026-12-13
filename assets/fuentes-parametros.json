@@ -40,9 +40,9 @@
     },
     {
       "nombre": "GLP específico",
-      "campo": "glp_gal_t",
-      "unidad": "gal/t",
-      "fuente": "Excel BDI, AÑO 2020, N3:N8; 9 757,5 kg en meses operados; conversión del modelo: 0,54 kg/L y 3,785 L/gal."
+      "campo": "glp_kg_t",
+      "unidad": "kg/t",
+      "fuente": "Excel BDI, AÑO 2020, N3:N8; 9 757,5 kg en meses operados dividido por 10 286,69 t; el GLP se maneja en kg, sin conversión a galones. Energía: PCI neto 47,3 MJ/kg, IPCC (2006) vol. 2 cap. 1 tabla 1.2 (LPG 47,3 TJ/Gg)."
     },
     {
       "nombre": "Constante cinética de cobre",
